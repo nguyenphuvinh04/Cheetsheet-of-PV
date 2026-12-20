@@ -147,3 +147,16 @@ Luu y:
 - Du an da uu tien backend + Excel update that su, khong chi giao dien.
 - De dat do chinh xac cao nhat voi chu viet tay kho, nen cau hinh AI_API_KEY.
 - Voi truong hop khong chac chan, he thong tra uncertainFields de nguoi dung xac nhan.
+
+## 12) Deploy frontend len Vercel
+
+- Du an la monorepo: frontend React/Vite nam trong `frontend/`, backend Express nam trong `backend/`.
+- File `vercel.json` o thu muc goc da cau hinh lenh cai dat, build va thu muc output cho Vercel.
+- Khi tao project tren Vercel tu GitHub, khong can dat Root Directory; de nguyen thu muc goc va import repo nay.
+- Them bien moi truong tren Vercel:
+
+```text
+VITE_API_BASE_URL=https://TEN-BACKEND-DEPLOYED/api
+```
+
+- Backend khong the chi deploy bang Vercel dung nhu dang chay local: backend can Node.js host hoac Render/Railway/VM, MongoDB cloud va disk/cloud storage cho file upload. Neu `VITE_API_BASE_URL` van la `http://localhost:4000/api`, frontend tren Vercel se khong goi duoc backend cua nguoi dung.
