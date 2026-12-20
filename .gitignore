@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+frontend/dist/
+hosted/web/
+hosted/frontend/dist/
+
+# Local data, uploads and sensitive records
+uploads/
+database/
+*.xlsx
+*.xls
+*.xlsm
+
+# Self-contained deployment copy (contains seeded data and built assets)
+hosted/
+*.genie
+.wbapp_*.genie
+.workbuddy/
+.workbuddy-ai/
+
+# Local OCR runtime / Python environments
+.venv-ocr/
+.ocr-*/
+ocr-env/
+backend/*.traineddata
+backend/*.png
+
+# Generated reports / debug output
+output/
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+npm-debug.log*
