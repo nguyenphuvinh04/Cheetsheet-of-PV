@@ -19,7 +19,7 @@ const TESSERACT_PARAMS = {
 // aligned (headers, cells) pairs. No template enumeration — any layout works.
 // Kept only as a fallback when a model omits `headers`.
 const AI_CELL_KEYS_BY_TEMPLATE = {
-  new: ['MB', 'MSB', 'MBV', 'LP', 'VP', 'TP', 'VIB', 'TE', 'PV', 'VIKKI', 'SHB', 'VCB', 'VNEID'],
+  new: ['MB', 'MSB', 'MBV', 'LP', 'VP', 'TP', 'VIB', 'TE', 'PV', 'VIKKI', 'SHB', 'VCB', 'BA', 'EX', 'VNEID'],
   old: ['MB', 'MSB', 'MBV', 'LP', 'VP', 'TP', 'VIB', 'VIKKI', 'SHB', 'VCB', 'VNEID'],
   'te-late': ['MB', 'MSB', 'MBV', 'LP', 'VP', 'TP', 'VIB', 'VIKKI', 'SHB', 'VCB', 'TE', 'VNEID'],
 };
@@ -44,7 +44,7 @@ CÁCH TRẢ KẾT QUẢ (quan trọng nhất):
 3. Không cần biết phiếu là bản nào. Cứ đọc tiêu đề thật trong ảnh rồi ghép từng cặp "tiêu đề ↔ số".
 4. Nếu ảnh gồm NHIỀU KHUNG đứng riêng, ảnh đã CẮT BỎ hàng tiêu đề in — chỉ dùng NHÃN ở đầu khung làm chuẩn:
    - Khung "TT": số thứ tự. Khung "TEN": HỌ TÊN (mờ thì ghi "Không rõ tên", KHÔNG để trống). Khung "NGAY": ngày sinh. Khung "QUA": quà (BHĐ, BHX, quà...).
-   - Các khung mang nhãn MB, MSB, MBV, LP, VPE, TP, VIB, VK, SH, VC, BA, VNEID... là CỘT APP. Với MỖI DÒNG: "headers" = đúng danh sách nhãn app theo thứ tự khung (KHÔNG gồm TT/TEN/NGAY/QUA/NPH); "cells" = số viết tay trong từng khung ấy, CÙNG SỐ LƯỢNG, ô trống = "".
+   - Các khung mang nhãn MB, MSB, MBV, LP, VPE, TP, VIB, VK, SH, VC, BA, EX, VNEID... là CỘT APP. Với MỖI DÒNG: "headers" = đúng danh sách nhãn app theo thứ tự khung (KHÔNG gồm TT/TEN/NGAY/QUA/NPH); "cells" = số viết tay trong từng khung ấy, CÙNG SỐ LƯỢNG, ô trống = "".
    - Dùng khung "TT" và các SỐ DÒNG màu xanh ở mép trái MỖI KHUNG làm mốc: số 1 khớp dòng 1, số 2 khớp dòng 2... KHÔNG dời số lên/xuống dòng khác.
    - Mỗi khung APP có 2 ĐƯỜNG ĐỎ DỌC đánh dấu đúng ô của cột đó. Chỉ đọc chữ số có TÂM nằm GIỮA 2 đường đỏ. Số có tâm nằm ngoài đường đỏ thuộc cột bên cạnh — BỎ QUA. Số viết tràn qua đường đỏ nhưng tâm ở trong ô vẫn tính cho cột này.
    - MỖI KHUNG LÀ MỘT CỘT ĐỘC LẬP. TUYỆT ĐỐI không ghép chữ số giữa hai khung, không dời số sang khung khác dù khung trước đó trống (không biến "1" và "5" thành "15", không biến "6" và "15" thành "61"). Tên/ngày/quà phải căn theo CÙNG DÒNG với các số. Thêm "rowIndex" = số TT của dòng đó (hoặc số thứ tự 1..N nếu TT mờ).

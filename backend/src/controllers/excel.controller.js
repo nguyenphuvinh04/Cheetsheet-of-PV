@@ -13,6 +13,7 @@ const {
 } = require('../services/excel.service');
 const { APP_COLUMN_MAP, GIFT_COLUMN, PARTNER_COLUMN } = require('../utils/constants');
 const { ensureBaColumn } = require('../services/baColumn.service');
+const { ensureExColumn } = require('../services/exColumn.service');
 const { isDbConnected } = require('../utils/dbState');
 const localStore = require('../services/localStore.service');
 
@@ -21,8 +22,9 @@ async function uploadExcelSource(req, res, next) {
     const file = req.file;
     if (!file) return res.status(400).json({ message: 'Excel file is required' });
 
-    // Mẫu cũ chưa có cột BA (10.000đ) thì chèn thêm trước khi lưu.
+    // Mẫu cũ chưa có cột BA / EX (10.000đ) thì chèn thêm trước khi lưu.
     await ensureBaColumn(file.path);
+    await ensureExColumn(file.path);
 
     const sheetNames = await readSheetNames(file.path);
     const firstSheet = sheetNames[0] || '';
@@ -273,7 +275,7 @@ function columnIndex(letter) {
 }
 
 /**
- * Keep ONLY gift markers (BHĐ / BHX / quà) for Excel column P.
+ * Keep ONLY gift markers (BHĐ / BHX / quà) for Excel column Q.
  * Date of birth, phone and other free text are dropped — they belong to the
  * database / citizens list, not to the Excel file. Also handles legacy data
  * where everything was concatenated into one `notes` string.
@@ -378,19 +380,19 @@ async function getSheetByDate(req, res, next) {
         {
           rowNumber: 1,
           cells: [
-            'NGÀY', '', '', '', '', '', '', '', '', '', '', '', '', '',
+            'NGÀY', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
             'VNeID', 'GHI CHÚ', '', 'TỔNG CỘNG', 'THU NHẬP',
           ],
         },
         { rowNumber: 2, cells: ['ĐỊA ĐIỂM'] },
         {
           rowNumber: 3,
-          cells: ['TÊN', 'MB', 'MSB', 'MBV', 'LP', 'VPE', 'TP', 'VIB', 'TE', 'PV', 'VK', 'SH', 'VC', 'BA'],
+          cells: ['TÊN', 'MB', 'MSB', 'MBV', 'LP', 'VPE', 'TP', 'VIB', 'TE', 'PV', 'VK', 'SH', 'VC', 'BA', 'EX'],
         },
       );
     }
 
-    const maxCols = 19; // A..S
+    const maxCols = 20; // A..T
     const makeEmptyCells = () => Array(maxCols).fill('');
 
     citizens.forEach((citizen, index) => {
@@ -402,15 +404,15 @@ async function getSheetByDate(req, res, next) {
           cells[columnIndex(letter) - 1] = String(value);
         }
       }
-      // P = quà tặng only, Q = người phối hợp only.
+      // Q = quà tặng only, R = người phối hợp only.
       // Date of birth / phone are NOT written to Excel — DB only.
       cells[columnIndex(GIFT_COLUMN) - 1] = cleanNoteText(
         [citizen.giftNotes, citizen.notes].filter(Boolean).join(' | '),
       );
       cells[columnIndex(PARTNER_COLUMN) - 1] = String(citizen.partnerName || '').trim();
 
-      // Compute TỔNG CỘNG (col R=18) and THU NHẬP (col S=19)
-      const appLetters = Object.values(APP_COLUMN_MAP).filter((l) => l !== 'O'); // exclude VNeID
+      // Compute TỔNG CỘNG (col S=19) and THU NHẬP (col T=20)
+      const appLetters = Object.values(APP_COLUMN_MAP).filter((l) => l !== 'P'); // exclude VNeID
       let totalApps = 0;
       let income = 0;
       for (const letter of appLetters) {
@@ -418,17 +420,17 @@ async function getSheetByDate(req, res, next) {
         if (!cells[idx]) continue;
         totalApps += 1;
         const colNum = columnIndex(letter);
-        // F = VPE = 30000; B..E & G..J = 15000; K..N = 10000
+        // F = VPE = 30000; B..E & G..J = 15000; K..O = 10000
         if (colNum === 6) income += 30000;
         else if (colNum <= 5 || (colNum >= 7 && colNum <= 10)) income += 15000;
         else income += 10000;
       }
-      // Gifts (column P) are a cost — subtract 15,000đ per gift marker
+      // Gifts (column Q) are a cost — subtract 15,000đ per gift marker
       const giftText = [citizen.giftNotes, citizen.notes].filter(Boolean).join(' | ');
       const giftCount = (giftText.match(/BH[ĐD]|BHX|qu[àa]/giu) || []).length;
       income -= giftCount * 15000;
-      cells[17] = String(totalApps);
-      cells[18] = String(income);
+      cells[18] = String(totalApps);
+      cells[19] = String(income);
 
       rows.push({ rowNumber: 4 + index, cells });
     });

@@ -12,6 +12,7 @@ export const appColumns = [
   'SHB',
   'VCB',
   'BA',
+  'EX',
   'VNEID',
 ]
 
@@ -19,8 +20,8 @@ export const appColumns = [
 const highRateApps = ['MB', 'MSB', 'MBV', 'LP', 'TP', 'VIB', 'TE', 'PV']
 // VPE (30,000đ): column F — special double rate
 const vpeApps = ['VP']
-// App 10 (10,000đ): VIKKI, SHB, VCB, BA (columns K..N)
-const lowRateApps = ['VIKKI', 'SHB', 'VCB', 'BA']
+// App 10 (10,000đ): VIKKI, SHB, VCB, BA, EX (columns K..O)
+const lowRateApps = ['VIKKI', 'SHB', 'VCB', 'BA', 'EX']
 // VNEID is free
 
 export const GIFT_PRICE = 15000 // 15,000đ per gift portion — TRỪ vào thu nhập (quà là chi phí)

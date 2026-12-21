@@ -15,6 +15,7 @@ const appUsageSchema = new mongoose.Schema(
     SHB: { type: String, default: '' },
     VCB: { type: String, default: '' },
     BA: { type: String, default: '' },
+    EX: { type: String, default: '' },
     VNEID: { type: String, default: '' },
   },
   { _id: false }
@@ -28,9 +29,9 @@ const citizenRecordSchema = new mongoose.Schema(
     dateOfBirth: { type: String, default: '' },
     phone: { type: String, default: '' },
     notes: { type: String, default: '' },
-    // Gift markers (BHĐ/BHX/quà) → Excel column P
+    // Gift markers (BHĐ/BHX/quà) → Excel column Q
     giftNotes: { type: String, default: '' },
-    // Cooperating person → Excel column Q
+    // Cooperating person → Excel column R
     partnerName: { type: String, default: '' },
     appUsage: { type: appUsageSchema, default: () => ({}) },
     uncertainFields: { type: [String], default: [] },

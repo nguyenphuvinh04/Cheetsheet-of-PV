@@ -4,6 +4,7 @@ const XlsxPopulate = require('xlsx-populate');
 const dayjs = require('dayjs');
 const { APP_COLUMN_MAP, GIFT_COLUMN, PARTNER_COLUMN } = require('../utils/constants');
 const { ensureBaColumn } = require('./baColumn.service');
+const { ensureExColumn } = require('./exColumn.service');
 const { ensureDir } = require('../middleware/upload');
 const { sheetNameFromDate } = require('../utils/date');
 
@@ -43,35 +44,35 @@ async function readSheetByDate(filePath, sheetName, maxRows = 500) {
       let text = '';
       if (formula) {
         // xlsx-populate does not evaluate formulas, so compute the two known
-        // summary formulas ourselves from the written app columns (B..N).
+        // summary formulas ourselves from the written app columns (B..O).
         // NOTE: check the income formula FIRST — it also starts with "COUNT("
         // and would otherwise be mistaken for the plain TỔNG CỘNG count.
         if (formula.includes('15000') && formula.includes('10000')) {
           // App money (15k/30k/10k, rows start..20) minus gift money:
-          // 15,000đ per gift marker (BHĐ/BHX/quà) in column P.
+          // 15,000đ per gift marker (BHĐ/BHX/quà) in column Q.
           const startRow = parseInt((formula.match(/\d+/) || [])[0] || String(r), 10) || r;
           let high = 0;
           let low = 0;
           let vpe = 0;
           let gifts = 0;
           for (let rr = startRow; rr <= 20; rr += 1) {
-            for (let ac = 2; ac <= 14; ac += 1) {
+            for (let ac = 2; ac <= 15; ac += 1) {
               const v = sheet.cell(rr, ac).value();
               if (v === null || v === undefined || String(v).trim() === '') continue;
               if (ac === 6) vpe += 1; // F = VPE = 30000
               else if (ac <= 5 || (ac >= 7 && ac <= 10)) high += 1; // B..E, G..J = 15000
-              else low += 1; // K..N = 10000
+              else low += 1; // K..O = 10000
             }
-            const giftVal = String(sheet.cell(rr, 16).value() || ''); // column P
+            const giftVal = String(sheet.cell(rr, 17).value() || ''); // column Q
             gifts += (giftVal.match(/BH[ĐD]|BHX|qu[àa]/giu) || []).length;
           }
           text = String(high * 15000 + vpe * 30000 + low * 10000 - gifts * 15000);
         } else if (formula.toLowerCase().startsWith('count(')) {
-          // Q formula spans from its start row to row 20 (whole-day total).
+          // S formula spans from its start row to row 20 (whole-day total).
           const startRow = parseInt((formula.match(/\d+/) || [])[0] || String(r), 10) || r;
           let count = 0;
           for (let rr = startRow; rr <= 20; rr += 1) {
-            for (let ac = 2; ac <= 14; ac += 1) {
+            for (let ac = 2; ac <= 15; ac += 1) {
               const v = sheet.cell(rr, ac).value();
               if (v !== null && v !== undefined && String(v).trim() !== '') count += 1;
             }
@@ -117,7 +118,7 @@ function detectDuplicateInSheet(sheet, citizen) {
     if (!name) continue;
     if (name.toLowerCase() !== citizen.fullName.toLowerCase()) continue;
 
-    // Gifts are written to P; partner is written to Q. Date of birth / phone
+    // Gifts are written to Q; partner is written to R. Date of birth / phone
     // are never written to Excel, so duplicate detection uses name + gift only.
     const giftText = getCellValueText(sheet, `${GIFT_COLUMN}${row}`).toLowerCase();
     const expectedGift = buildGiftText(citizen).toLowerCase();
@@ -131,7 +132,7 @@ function detectDuplicateInSheet(sheet, citizen) {
 }
 
 /**
- * Extract only gift markers (BHĐ / BHX / quà) for column P.
+ * Extract only gift markers (BHĐ / BHX / quà) for column Q.
  * Date of birth and phone are deliberately excluded — they are kept in the
  * database only and shown in the citizens list, never written to Excel.
  */
@@ -168,11 +169,11 @@ function writeCitizenRow(sheet, row, citizen) {
     sheet.cell(`${col}${row}`).value(Number.isFinite(numeric) ? numeric : text);
   }
 
-  // P = quà tặng only
+  // Q = quà tặng only
   const giftText = buildGiftText(citizen);
   if (giftText) sheet.cell(`${GIFT_COLUMN}${row}`).value(giftText);
 
-  // Q = người phối hợp only
+  // R = người phối hợp only
   const partnerText = String(citizen.partnerName || '').trim();
   if (partnerText) sheet.cell(`${PARTNER_COLUMN}${row}`).value(partnerText);
 }
@@ -199,9 +200,10 @@ async function applyExcelUpdates({ env, sourcePath, workDate, citizens, allowDup
   const backupPath = copyFileWithTimestamp(sourcePath, env.backupExcelDir, 'backup');
   const outputPath = copyFileWithTimestamp(sourcePath, env.outputExcelDir, 'updated');
 
-  // File mẫu cũ chưa có cột BA: chèn trước khi đọc file, nếu không lần ghi
+  // File mẫu cũ chưa có cột BA / EX: chèn trước khi đọc file, nếu không lần ghi
   // bên dưới sẽ đè mất cột vừa chèn.
   await ensureBaColumn(outputPath);
+  await ensureExColumn(outputPath);
 
   const workbook = await XlsxPopulate.fromFileAsync(outputPath);
   const sheetName = sheetNameFromDate(workDate);

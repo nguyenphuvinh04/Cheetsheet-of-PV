@@ -1,8 +1,8 @@
-// Column mapping based on the original Excel template LUONG_THANG_10_MAU_MOI.xlsx
+// Column mapping based on the Excel template LUONG_THANG_10_MAU_MOI.xlsx
 // Row 3 headers: A=TÊN, B=MB, C=MSB, D=MBV, E=LP, F=VPE, G=TP, H=VIB,
-//                I=TE, J=PV, K=VK, L=SH, M=VC, N=BA
-// Row 1: O=VNeID, P=GHI CHÚ (quà), Q=GHI CHÚ (người phối hợp),
-//        R=TỔNG CỘNG, S=THU NHẬP
+//                I=TE, J=PV, K=VK, L=SH, M=VC, N=BA, O=EX
+// Row 1: P=VNeID, Q=GHI CHÚ (quà), R=GHI CHÚ (người phối hợp),
+//        S=TỔNG CỘNG, T=THU NHẬP
 const APP_COLUMN_MAP = {
   MB: 'B',
   MSB: 'C',
@@ -17,15 +17,16 @@ const APP_COLUMN_MAP = {
   SHB: 'L',    // file header: SH
   VCB: 'M',    // file header: VC
   BA: 'N',     // new 10k app
-  VNEID: 'O',  // file header: VNeID (row 1)
+  EX: 'O',     // new 10k app
+  VNEID: 'P',  // file header: VNeID (row 1)
 };
 
-// GHI CHÚ spans P:Q in the current file (merged header P1:Q3).
-// P = quà tặng (gifts: BHĐ / BHX / quà), Q = người phối hợp.
+// GHI CHÚ spans Q:R in the current file (merged header Q1:R3).
+// Q = quà tặng (gifts: BHĐ / BHX / quà), R = người phối hợp.
 // Date of birth & phone are NOT written to Excel — they stay in the DB only.
-const NOTES_COLUMN = 'P'; // kept as alias for backward compatibility
-const GIFT_COLUMN = 'P';
-const PARTNER_COLUMN = 'Q';
+const NOTES_COLUMN = 'Q'; // kept as alias for backward compatibility
+const GIFT_COLUMN = 'Q';
+const PARTNER_COLUMN = 'R';
 
 // Aliases: input token -> canonical app key
 const APP_ALIASES = {
@@ -46,21 +47,22 @@ const APP_ALIASES = {
   VC: 'VCB',
   VCB: 'VCB',
   BA: 'BA',
+  EX: 'EX',
   VEID: 'VNEID',
   VNEID: 'VNEID',
 };
 
 // Income groups:
 //   THU NHẬP = COUNT(B:E)*15000 + COUNT(F)*30000
-//              + COUNT(G:J)*15000 + COUNT(K:N)*10000
+//              + COUNT(G:J)*15000 + COUNT(K:O)*10000
 // App 15 (15,000đ): MB, MSB, MBV, LP (B..E), TP, VIB, TE, PV (G..J)
 // VPE (30,000đ): VP → column F (special rate, double)
-// App 10 (10,000đ): VIKKI(VK), SHB(SH), VCB(VC), BA → columns K..N
-// VNEID (col O) is free, not counted for income.
+// App 10 (10,000đ): VIKKI(VK), SHB(SH), VCB(VC), BA, EX → columns K..O
+// VNEID (col P) is free, not counted for income.
 const HIGH_RATE_APPS = ['MB', 'MSB', 'MBV', 'LP', 'TP', 'VIB', 'TE', 'PV'];
 const VPE_APPS = ['VP'];
 const VPE_RATE = 30000;
-const LOW_RATE_APPS = ['VIKKI', 'SHB', 'VCB', 'BA'];
+const LOW_RATE_APPS = ['VIKKI', 'SHB', 'VCB', 'BA', 'EX'];
 // VNEID is free, not counted for income
 
 module.exports = {

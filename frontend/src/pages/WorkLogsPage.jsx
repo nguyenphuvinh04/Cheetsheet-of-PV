@@ -208,7 +208,7 @@ export default function WorkLogsPage() {
         <div className="mt-3 grid gap-2 border-t border-line pt-3 text-xs text-slate-600 md:grid-cols-4">
           <p><strong className="text-slate-800">App 15 (15.000đ):</strong> MB, MSB, MBV, LP (B→E), TP, VIB, TE, PV (G→J)</p>
           <p><strong className="text-slate-800">VPE (30.000đ):</strong> cột F — gấp đôi app thường</p>
-          <p><strong className="text-slate-800">App 10 (10.000đ):</strong> VIKKI(VK), SHB(SH), VCB(VC), BA — cột K→N</p>
+          <p><strong className="text-slate-800">App 10 (10.000đ):</strong> VIKKI(VK), SHB(SH), VCB(VC), BA, EX — cột K→O</p>
           <p><strong className="text-slate-800">Quà:</strong> −{formatMoney(GIFT_PRICE)}đ / phần (trừ vào thu nhập) · VNeID miễn phí</p>
         </div>
         <p className="mt-3 text-xs font-medium text-slate-700">
